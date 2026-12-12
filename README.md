@@ -1,6 +1,6 @@
 # iitm-project
 
-a python http server that accepts car-control commands over post requests, secured with hmac authentication, replay protection, and role-based authorization.
+readme of the project
 
 ---
 
@@ -80,8 +80,248 @@ a python http server that accepts car-control commands over post requests, secur
 
 ---
 
-## running
+## request formats for all scenarios
 
-```bash
+all of these requests are executable by the attacker interface on the web server at `localhost:8000`
 
+### browser requests shared by all scenarios
+
+```http
+POST /scenario/select HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"id": "direct"}
+```
+
+
+```http
+GET /scenario/state HTTP/1.1
+Host: localhost:8000
+```
+
+```http
+GET /car/state HTTP/1.1
+Host: localhost:8000
+```
+
+
+```http
+POST /scenario/reset HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{}
+```
+
+### 0. client and car
+
+
+**browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "driver", "password": ""}
+```
+
+**simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: driver
+
+{"command": "F"}
+```
+
+**browser GET** · 
+
+```http
+GET /history HTTP/1.1
+Host: localhost:8000
+```
+
+### 1. plain HTTP
+
+**browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "driver", "password": ""}
+```
+
+**simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: driver
+
+{"command": "F"}
+```
+
+**browser GET** · Inspect the queue when interception is enabled.
+
+```http
+GET /intercept/state HTTP/1.1
+Host: localhost:8000
+```
+
+### 2. hash
+
+Scenario ID `hash`. The digest covers the exact body below, including the space after the colon.
+
+**browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "driver", "password": ""}
+```
+
+**simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: driver
+X-Digest-Alg: sha256
+X-Digest: 53d841b6ca1ba955d4a65c0eb6226527f6d15c98d5b6b9f7d55152e6eb4d8630
+
+{"command": "F"}
+```
+
+### 3. encryption
+
+
+**browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "driver", "password": ""}
+```
+
+**Simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: driver
+
+{"enc": "0f4d1a0c0c1f4c160b50175347255018"}
+```
+
+### 4. authentication and access control
+
+**Browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "student", "password": "<lab-password>"}
+```
+
+**Simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: student
+X-Pass: <lab-password>
+X-Digest-Alg: hmac-sha256
+X-Digest: <authentication-tag>
+
+{"command": "F"}
+```
+
+**browser GET** · 
+
+```http
+GET /hashes HTTP/1.1
+Host: localhost:8000
+```
+
+### 5. maintenance access
+
+
+**browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "student", "password": "<lab-password>"}
+```
+
+**simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: student
+X-Pass: <lab-password>
+X-Digest-Alg: hmac-sha256
+X-Digest: <authentication-tag>
+
+{"command": "F"}
+```
+
+### 6. student solution
+
+
+**browser -> simulator**
+
+```http
+POST /client/press HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{"command": "F", "user": "student", "password": "<lab-password>"}
+```
+
+**simulated client -> car**
+
+```http
+POST /car/command HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+X-User: student
+X-Digest: <authentication-tag>
+
+{"seq": 1, "time": 1797000000000000000, "nonce": "<nonce-hex>", "enc": "<ciphertext-hex>"}
+```
+
+**browser requests for the nine security checks** · start the checks, then read the results.
+
+```http
+POST /checks/run HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+
+{}
+```
+
+```http
+GET /checks/state HTTP/1.1
+Host: localhost:8000
 ```
