@@ -215,7 +215,7 @@ Content-Type: application/json
 {"command": "F", "user": "driver", "password": ""}
 ```
 
-**Simulated client -> car**
+**simulated client -> car**
 
 ```http
 POST /car/command HTTP/1.1
@@ -228,7 +228,7 @@ X-User: driver
 
 ### 4. authentication and access control
 
-**Browser -> simulator**
+**browser -> simulator**
 
 ```http
 POST /client/press HTTP/1.1
@@ -238,7 +238,7 @@ Content-Type: application/json
 {"command": "F", "user": "student", "password": "<lab-password>"}
 ```
 
-**Simulated client -> car**
+**simulated client -> car**
 
 ```http
 POST /car/command HTTP/1.1
