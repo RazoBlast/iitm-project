@@ -311,7 +311,7 @@ X-Digest: <authentication-tag>
 {"seq": 1, "time": 1797000000000000000, "nonce": "<nonce-hex>", "enc": "<ciphertext-hex>"}
 ```
 
-**browser requests for the nine security checks** · start the checks, then read the results.
+**browser requests for the nine security checks** 
 
 ```http
 POST /checks/run HTTP/1.1
