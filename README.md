@@ -75,11 +75,6 @@ readme of the project
 
 ---
 
-### 9. authorization
-- the student account may only perform specific, basic actions.
-
----
-
 ## request formats for all scenarios
 
 all of these requests are executable by the attacker interface on the web server at `localhost:8000`
